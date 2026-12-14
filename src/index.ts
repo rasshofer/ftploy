@@ -13,6 +13,8 @@ export interface FtployOptions {
   remoteRoot?: string;
   /** Glob patterns to ignore (only applied when `files` is a pattern) */
   exclude?: string | string[];
+  /** `true` for explicit FTPS (AUTH TLS), `'implicit'` for implicit FTPS */
+  secure?: boolean | 'implicit';
 }
 
 export interface FtployResult {
@@ -22,7 +24,7 @@ export interface FtployResult {
 
 export async function ftploy(opts: FtployOptions): Promise<FtployResult> {
   const options = {
-    port: 21,
+    port: opts.secure === 'implicit' ? 990 : 21,
     files: '**/*',
     localRoot: process.cwd(),
     remoteRoot: '/',
@@ -38,6 +40,7 @@ export async function ftploy(opts: FtployOptions): Promise<FtployResult> {
       port: options.port,
       user: options.username,
       password: options.password,
+      secure: options.secure,
     });
 
     // `ensureDir` changes the working directory, so all remote paths are

@@ -54,3 +54,14 @@ test('a single exclude is a pattern, several are a list', () => {
     ['*.jpg', '*.png'],
   );
 });
+
+test('parses the secure option', () => {
+  const secure = (argv: string[], env = {}) =>
+    loadOptions({ argv, env, cwd }).secure;
+  assert.equal(secure(['--secure']), true);
+  assert.equal(secure(['--secure=implicit']), 'implicit');
+  assert.equal(secure([], { FTPLOY_SECURE: 'false' }), false);
+  assert.equal(secure([], { FTPLOY_SECURE: 'TRUE' }), true);
+  assert.equal(secure([]), undefined);
+  assert.throws(() => secure(['--secure=yes']), /Invalid value for "secure"/);
+});

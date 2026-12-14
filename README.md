@@ -26,6 +26,7 @@ try {
     password: 'abc123',
     host: 'example.com',
     port: 21,
+    secure: true,
     localRoot: './build',
     remoteRoot: '/www/example.com/',
     exclude: ['.git/**'],
@@ -91,7 +92,15 @@ The FTP host.
 
 The FTP port.
 
-Default: `21`
+Default: `21` (`990` if `secure` is `implicit`)
+
+### `secure`
+
+Whether to use FTPS. `true` uses explicit FTPS (the connection is upgraded via `AUTH TLS`, supported by most servers), `implicit` uses legacy implicit FTPS. On the CLI, `--secure` without a value is the same as `--secure=true`.
+
+The server’s certificate is verified. If it is signed by a private CA, pass it to Node.js via the `NODE_EXTRA_CA_CERTS` environment variable.
+
+Default: `false`
 
 ### `files`
 

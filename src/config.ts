@@ -12,16 +12,32 @@ const keys = [
   'localRoot',
   'remoteRoot',
   'exclude',
+  'secure',
 ] as const;
 
 type Key = (typeof keys)[number];
-type RawValue = string | string[] | number | undefined;
+type RawValue = string | string[] | number | boolean | undefined;
 
 const multiple = new Set<Key>(['files', 'exclude']);
 
 const kebabCase = (key: string) =>
   key.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
 const snakeCase = (key: string) => kebabCase(key).replace(/-/g, '_');
+
+function parseSecure(value: RawValue): FtployOptions['secure'] {
+  switch (String(value).toLowerCase()) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    case 'implicit':
+      return 'implicit';
+    default:
+      throw new Error(
+        `Invalid value for "secure": ${String(value)} (expected true, false or implicit)`,
+      );
+  }
+}
 
 function fromArgs(argv: string[]): Partial<Record<Key, RawValue>> {
   const options: Record<string, { type: 'string'; multiple?: boolean }> = {};
@@ -31,7 +47,8 @@ function fromArgs(argv: string[]): Partial<Record<Key, RawValue>> {
     options[kebabCase(key)] = definition;
   }
   const { values } = parseArgs({
-    args: argv,
+    // `--secure` may be passed without a value
+    args: argv.map((arg) => (arg === '--secure' ? '--secure=true' : arg)),
     options,
     allowPositionals: false,
   });
@@ -96,6 +113,8 @@ export function loadOptions({
   for (const [key, value] of Object.entries(merged) as [Key, RawValue][]) {
     if (key === 'port') {
       options.port = Number(value);
+    } else if (key === 'secure') {
+      options.secure = parseSecure(value);
     } else if (key === 'files' || key === 'exclude') {
       // A single value is a glob pattern, several values are a list
       options[key] =
