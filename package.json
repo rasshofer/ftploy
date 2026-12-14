@@ -40,7 +40,9 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm run typecheck && node --test",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && pnpm run typecheck",
+    "test": "pnpm run lint && node --test",
     "prepublishOnly": "pnpm test && pnpm run build"
   },
   "dependencies": {
@@ -50,6 +52,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2"
   },
   "packageManager": "pnpm@12.29.0"
