@@ -40,7 +40,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "pnpm run typecheck && pnpm run build"
+    "test": "pnpm run typecheck && node --test",
+    "prepublishOnly": "pnpm test && pnpm run build"
   },
   "dependencies": {
     "@inquirer/password": "^6.0.0",
